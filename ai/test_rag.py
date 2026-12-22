@@ -12,7 +12,11 @@ P = [("a.md", "alpha"), ("b.md", "beta")]
 assert rag.cited("x [2] y [2] [9] [0]", len(P)) == [2]
 # nothing valid cited: show everything that was retrieved
 assert rag.cited("no numbers", len(P)) == [1, 2]
-# the not-found sentence never shows sources
+# several numbers in one bracket all count
+assert rag.cited("x [3, 1] y [2]", 3) == [3, 1, 2]
+# the not-found sentence never shows sources, even with a stray number or a curly apostrophe
+assert rag.cited(rag.NOT_FOUND + " [1]", len(P)) == []
+assert rag.cited(rag.NOT_FOUND.replace("'", "\u2019"), len(P)) == []
 assert rag.cited(rag.NOT_FOUND, len(P)) == []
 
 

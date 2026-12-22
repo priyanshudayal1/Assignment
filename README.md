@@ -22,7 +22,8 @@ network address, so voice will not work if you open the app from a phone that wa
 
 ### Without Docker for the web and API
 
-Needs Node 24 and the `DATABASE_URL`, `PYTHON_URL` and `API_URL` lines in `.env`.
+Needs Node 24 and the `DATABASE_URL` and `PYTHON_URL` lines in `.env`. The web app forwards
+`/api` to `http://localhost:4000` unless `API_URL` is set in your shell.
 
 ```sh
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db ai
@@ -76,6 +77,7 @@ questions and the retrieved passages are not private from Google.
 - Chat history: each question is answered on its own, and the chat is lost on reload.
 - Login rate limiting, password reset, and a `Secure` cookie (needs HTTPS).
 - Uploads are embedded while the request waits; a background job would suit larger files.
+  If the API stops mid-upload, that document stays listed but is never used in answers.
 - "Not found" relies on the prompt alone. A similarity threshold and a set of test questions
   would measure how well it holds.
 - A vector index and re-ranking, once there is enough text to need them.

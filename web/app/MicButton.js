@@ -6,7 +6,7 @@ import { api } from "./api";
 const MAX_MS = 30_000;
 
 export default function MicButton({ onText, onError }) {
-  const [state, setState] = useState("idle"); // idle | recording | transcribing
+  const [state, setState] = useState("idle"); // idle | starting | recording | transcribing
   const recorder = useRef(null);
 
   // Release the microphone if the page goes away mid-recording.
@@ -17,10 +17,14 @@ export default function MicButton({ onText, onError }) {
     // Browsers expose the microphone only on localhost or HTTPS.
     if (!navigator.mediaDevices?.getUserMedia)
       return onError("Recording is not available. Use HTTPS or localhost.");
+    // Disable the button while the permission prompt is open, or a second click starts a
+    // second recording that Stop cannot reach.
+    setState("starting");
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (e) {
+      setState("idle");
       return onError(e.name === "NotAllowedError" ? "Microphone access was denied." : "No microphone found.");
     }
 
@@ -53,7 +57,7 @@ export default function MicButton({ onText, onError }) {
       type="button"
       className={state === "recording" ? "recording" : "secondary"}
       onClick={state === "recording" ? () => recorder.current.stop() : start}
-      disabled={state === "transcribing"}
+      disabled={state === "starting" || state === "transcribing"}
       aria-label={state === "recording" ? "Stop recording" : "Record a question"}
     >
       {state === "idle" ? "🎤" : state === "recording" ? "Stop" : "…"}
