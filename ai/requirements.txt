@@ -3,7 +3,9 @@ uvicorn==0.58.0
 psycopg[binary]==3.3.10
 pgvector==0.5.1
 fastembed==0.10.0
-google-genai==3.12.0
+langchain-core==1.9.6
+langchain-google-genai==4.6.1
+langchain-text-splitters==1.2.0
 faster-whisper==1.2.1
 # faster-whisper 1.2.1 fails to decode audio with av 19
 av<19

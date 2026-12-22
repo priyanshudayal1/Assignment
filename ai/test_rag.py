@@ -1,7 +1,8 @@
 """Run: docker compose run --rm ai python test_rag.py  (no network, no database needed)"""
 import json
 
-from google.genai import errors
+from langchain_core.messages import AIMessageChunk
+from langchain_core.runnables import RunnableGenerator
 
 import rag
 
@@ -15,27 +16,19 @@ assert rag.cited("no numbers", len(P)) == [1, 2]
 assert rag.cited(rag.NOT_FOUND, len(P)) == []
 
 
-class Chunk:
-    def __init__(self, text):
-        self.text = text
-
-
 def fake(replies):
     """replies: model name -> list of strings and exceptions, in stream order"""
 
-    def stream(model, **_):
-        for item in replies[model]:
-            if isinstance(item, Exception):
-                raise item
-            yield Chunk(item)
+    def chat_model(name):
+        def stream(_):
+            for item in replies[name]:
+                if isinstance(item, Exception):
+                    raise item
+                yield AIMessageChunk(content=item)
 
-    models = type("Models", (), {"generate_content_stream": staticmethod(stream)})()
-    client = type("Client", (), {"models": models})()
-    rag.gemini = lambda: client
+        return RunnableGenerator(stream)
 
-
-def error(code):
-    return errors.APIError(code, {"error": {"message": "boom"}})
+    rag.chat_model = chat_model
 
 
 def events(replies, passages=P):
@@ -50,13 +43,19 @@ done = {"type": "done"}
 got = events({first: ["yes [1]"]})
 assert got == [{"type": "text", "text": "yes [1]"}, {"type": "source", "name": "a.md", "passage": "alpha", "number": 1}, done], got
 
-# overloaded before any text: the backup model answers
-got = events({first: [error(503)], backup: [rag.NOT_FOUND]})
+# first model fails before any text: the backup model answers
+got = events({first: [RuntimeError("503")], backup: [rag.NOT_FOUND]})
 assert got == [{"type": "text", "text": rag.NOT_FOUND}, done], got
 
-# failure after text started, a non-retryable error, or an empty reply: error event
-for replies in ({first: ["par", error(503)]}, {first: [error(400)]}, {first: []}):
-    assert events(replies)[-1]["type"] == "error", replies
+# failure after text started, both models failing, or an empty reply: error event
+for replies in (
+    {first: ["par", RuntimeError("503")], backup: ["must not be used"]},
+    {first: [RuntimeError("400")], backup: [RuntimeError("400")]},
+    {first: [""]},
+):
+    got = events(replies)
+    assert got[-1]["type"] == "error", (replies, got)
+    assert "must not be used" not in str(got), got
 
 # no passages: answer without calling the model at all
 got = events({}, passages=[])
