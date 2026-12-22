@@ -26,7 +26,7 @@ export default function Login() {
     <main className="login">
       <h1>DocChat</h1>
       <p>Ask questions about your own documents.</p>
-      <form onSubmit={submit}>
+      <form method="post" onSubmit={submit}>
         <label>
           Email
           <input name="email" type="email" autoComplete="email" required />
