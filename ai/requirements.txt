@@ -1,6 +1,10 @@
-fastapi
-uvicorn
-psycopg[binary]
-pgvector
-fastembed
-google-genai
+fastapi==0.168.4
+uvicorn==0.58.0
+psycopg[binary]==3.3.10
+pgvector==0.5.1
+fastembed==0.10.0
+google-genai==3.12.0
+faster-whisper==1.2.1
+# faster-whisper 1.2.1 fails to decode audio with av 19
+av<19
+python-multipart==0.0.37
