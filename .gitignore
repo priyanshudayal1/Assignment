@@ -5,3 +5,5 @@ node_modules/
 .next/
 __pycache__/
 .venv/
+.playwright-mcp/
+.superpowers/
