@@ -6,6 +6,8 @@ say -o "$d/q.aiff" "What is the refund policy"
 ffmpeg -loglevel error -f lavfi -i anullsrc -t 2 "$d/silent.wav"
 ffmpeg -loglevel error -f lavfi -i anullsrc -t 40 "$d/long.wav"
 echo nonsense > "$d/bad.webm"
+# a very low sample rate would multiply in size when resampled to 16 kHz
+ffmpeg -loglevel error -f lavfi -i anullsrc=r=16000:cl=mono -ar 100 -t 5 "$d/lowrate.wav"
 # tiny file, three hours of audio: must be rejected without decoding all of it
 ffmpeg -loglevel error -f lavfi -i anullsrc=r=16000:cl=mono -t 10800 -c:a libopus -b:a 6k "$d/bomb.webm"
 check() { # file, expected pattern
@@ -16,6 +18,7 @@ check q.aiff 'refund policy.* 200'
 check silent.wav '"text": ?"" *} 200'
 check long.wav '30 seconds.* 400'
 check bad.webm 'could not read.* 400'
+check lowrate.wav 'could not read.* 400'
 # -m 3: stopping at 31 seconds is fast, decoding three hours is not
 out=$(curl -s -m 3 -w ' %{http_code}' -F "audio=@$d/bomb.webm" "$URL")
 echo "$out" | grep -q ' 400' && echo "ok bomb.webm" || { echo "FAIL bomb.webm: $out"; failed=1; }
