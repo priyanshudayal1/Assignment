@@ -3,6 +3,10 @@
 URL=${URL:-http://localhost:8001}/transcribe
 d=$(mktemp -d)
 say -o "$d/q.aiff" "What is the refund policy"
+# Safari records mp4, Chrome webm, Firefox ogg
+for f in mp4 webm ogg; do ffmpeg -loglevel error -i "$d/q.aiff" -c:a $([ $f = mp4 ] && echo aac || echo libopus) "$d/q.$f"; done
+# formats a browser never records, including a playlist that points elsewhere
+printf '#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXTINF:1,\nhttp://api:4000/x.ts\n#EXT-X-ENDLIST\n' > "$d/playlist.webm"
 ffmpeg -loglevel error -f lavfi -i anullsrc -t 2 "$d/silent.wav"
 ffmpeg -loglevel error -f lavfi -i anullsrc -t 40 "$d/long.wav"
 echo nonsense > "$d/bad.webm"
@@ -14,7 +18,9 @@ check() { # file, expected pattern
   out=$(curl -s -w ' %{http_code}' -F "audio=@$d/$1" "$URL")
   echo "$out" | grep -qiE "$2" && echo "ok $1" || { echo "FAIL $1: $out"; failed=1; }
 }
-check q.aiff 'refund policy.* 200'
+for f in mp4 webm ogg; do check q.$f 'refund policy.* 200'; done
+check q.aiff 'could not read.* 400'
+check playlist.webm 'could not read.* 400'
 check silent.wav '"text": ?"" *} 200'
 check long.wav '30 seconds.* 400'
 check bad.webm 'could not read.* 400'

@@ -44,13 +44,16 @@ def whisper():
 
 TOO_LONG = "Recordings are limited to 30 seconds."
 RATE = 16000  # samples per second Whisper expects
+# What browsers record (webm, mp4, ogg) plus wav. FFmpeg also reads playlist formats that
+# open other files and URLs, which an upload must never be able to do.
+FFMPEG_OPTIONS = {"format_whitelist": "matroska,webm,mov,mp4,m4a,3gp,3g2,mj2,ogg,wav"}
 
 
 def decode(file) -> np.ndarray:
     """Audio as mono 16 kHz floats. Stops early, so a small file cannot fill the memory."""
     resampler = av.AudioResampler(format="s16", layout="mono", rate=RATE)
     pieces, seconds = [np.zeros(0, np.int16)], 0.0
-    with av.open(file, mode="r") as container:
+    with av.open(file, mode="r", options=FFMPEG_OPTIONS) as container:
         for frame in container.decode(audio=0):
             # Both checks come before resampling, which is where a hostile file would grow.
             if frame.sample_rate < 8000:
