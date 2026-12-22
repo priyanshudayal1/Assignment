@@ -1,0 +1,10 @@
+# Publishes the database and AI service on localhost, for running the API and web
+# outside Docker and for ai/test_transcribe.sh:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db ai
+services:
+  db:
+    ports:
+      - "127.0.0.1:5434:5432"
+  ai:
+    ports:
+      - "127.0.0.1:8001:8000"
