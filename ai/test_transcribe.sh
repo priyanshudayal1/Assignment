@@ -5,6 +5,8 @@ d=$(mktemp -d)
 say -o "$d/q.aiff" "What is the refund policy"
 # Safari records mp4, Chrome webm, Firefox ogg
 for f in mp4 webm ogg; do ffmpeg -loglevel error -i "$d/q.aiff" -c:a $([ $f = mp4 ] && echo aac || echo libopus) "$d/q.$f"; done
+# a header claiming an absurd sample rate
+ffmpeg -loglevel error -f lavfi -i anullsrc=r=16000:cl=mono -ar 400000 -t 1 "$d/highrate.wav"
 # formats a browser never records, including a playlist that points elsewhere
 printf '#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXTINF:1,\nhttp://api:4000/x.ts\n#EXT-X-ENDLIST\n' > "$d/playlist.webm"
 ffmpeg -loglevel error -f lavfi -i anullsrc -t 2 "$d/silent.wav"
@@ -25,6 +27,7 @@ check silent.wav '"text": ?"" *} 200'
 check long.wav '30 seconds.* 400'
 check bad.webm 'could not read.* 400'
 check lowrate.wav 'could not read.* 400'
+check highrate.wav 'could not read.* 400'
 # -m 3: stopping at 31 seconds is fast, decoding three hours is not
 out=$(curl -s -m 3 -w ' %{http_code}' -F "audio=@$d/bomb.webm" "$URL")
 echo "$out" | grep -q ' 400' && echo "ok bomb.webm" || { echo "FAIL bomb.webm: $out"; failed=1; }

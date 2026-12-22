@@ -56,8 +56,8 @@ def decode(file) -> np.ndarray:
     with av.open(file, mode="r", options=FFMPEG_OPTIONS) as container:
         for frame in container.decode(audio=0):
             # Both checks come before resampling, which is where a hostile file would grow.
-            if frame.sample_rate < 8000:
-                raise ValueError(f"sample rate {frame.sample_rate} is too low")
+            if not 8000 <= frame.sample_rate <= 192_000:
+                raise ValueError(f"unsupported sample rate {frame.sample_rate}")
             seconds += frame.samples / frame.sample_rate
             # A recorder stopped at 30 seconds can run slightly over.
             if seconds > 31:
