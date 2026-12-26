@@ -56,7 +56,8 @@ def events(user_id: int, question: str) -> Iterator[str]:
             return
 
         names = list(dict.fromkeys(name for _, name, _ in passages))
-        yield event("status", step="read", passages=len(passages), documents=names)
+        chunks = [{"name": name, "text": text} for _, name, text in passages]
+        yield event("status", step="read", passages=len(passages), documents=names, chunks=chunks)
         numbered = "\n\n".join(f"[{i}] ({name})\n{text}" for i, (_, name, text) in enumerate(passages, 1))
         answer = ""
         for piece in llm.generate(SYSTEM, f"Passages:\n{numbered}\n\nQuestion: {question}"):

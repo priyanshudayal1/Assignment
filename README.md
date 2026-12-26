@@ -47,7 +47,8 @@ Browser ── Next.js (/api rewrite) ── Express ── Python ── Gemini
 ```
 
 1. Express checks the login cookie and takes the user id from it, never from the request.
-2. Python embeds the question and picks the 5 closest chunks **from that user's documents only**.
+2. Python embeds the question and picks the 5 best chunks **from that user's documents only**,
+   ranking by meaning (vectors) and by shared words (full-text search).
 3. The chunks go to Gemini as numbered passages with instructions to answer only from them.
 4. The answer streams back as server-sent events: progress steps, the text, then the passages it
    cited. The browser types the text out, because the model sends it in large chunks.
@@ -65,6 +66,7 @@ text is put in the input box to edit before sending.
 | Chunking | LangChain `RecursiveCharacterTextSplitter`, 800 characters with 150 overlap. Splits on paragraphs first, so sources stay readable. |
 | Embeddings | `bge-small-en-v1.5` through fastembed: local, free, no PyTorch. |
 | Speech to text | faster-whisper `base.en`: local, free, audio never leaves the machine, good enough for short English questions. |
+| Search | Hybrid: vector and full-text rankings merged by reciprocal rank fusion. Vectors alone missed exact codes such as a warehouse number among similar sections. |
 | LLM | `gemini-3.8-flash` on the free tier, falling back to `gemini-3.5-flash-lite` when it is busy or out of quota. |
 | "Not found" | The prompt requires one exact sentence when the passages lack the answer; that reply shows no sources. |
 | Assistant voice | It is named Dex, with a plain, friendly tone. Greetings and "who are you" are answered without sources; facts still come only from the passages. |
