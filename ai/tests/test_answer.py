@@ -9,7 +9,7 @@ from langchain_core.runnables import RunnableGenerator
 from app.core.config import get_settings
 from app.services import answer, llm, retrieval
 
-PASSAGES = [("a.md", "alpha"), ("b.md", "beta")]
+PASSAGES = [(7, "a.md", "alpha"), (8, "b.md", "beta")]
 FIRST, BACKUP = get_settings().llm_models
 DONE = {"type": "done"}
 
@@ -53,7 +53,7 @@ def run(monkeypatch):
 def test_answer_with_source(run):
     assert run({FIRST: ["yes [1]"], BACKUP: []}) == [
         {"type": "text", "text": "yes [1]"},
-        {"type": "source", "name": "a.md", "passage": "alpha", "number": 1},
+        {"type": "source", "number": 1, "document_id": 7, "name": "a.md", "passage": "alpha"},
         DONE,
     ]
 

@@ -3,6 +3,9 @@ import * as documentService from "../services/document.service.js";
 
 export const list = async (req, res) => res.json(await documentService.list(req.userId));
 
+export const get = async (req, res) =>
+  res.json(await documentService.get(req.userId, documentId.parse(req.params.id)));
+
 export const upload = async (req, res) =>
   res.status(201).json(await documentService.upload(req.userId, req.file));
 

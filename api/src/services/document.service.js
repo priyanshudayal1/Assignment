@@ -34,6 +34,12 @@ export async function upload(userId, file) {
   return document;
 }
 
+export async function get(userId, id) {
+  const document = id === null ? undefined : await documents.findDocument(id, userId);
+  if (!document) throw createError(404, "Document not found.");
+  return document;
+}
+
 export async function remove(userId, id) {
   if (id === null || !(await documents.deleteDocument(id, userId)))
     throw createError(404, "Document not found.");

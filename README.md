@@ -36,6 +36,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db ai
 ```sh
 BASE=http://localhost:3000 ./smoke.sh         # auth, privacy and upload rules, end to end
 docker compose run --rm --no-deps ai sh -c "pip install -q -r requirements-dev.txt && ruff check . && pytest"
+node web/components/claims.test.mjs           # which sentence gets highlighted
 ./ai/tests/test_transcribe.sh                       # needs macOS `say`, ffmpeg and the dev override above
 ```
 
@@ -51,6 +52,8 @@ Browser ── Next.js (/api rewrite) ── Express ── Python ── Gemini
 2. Python embeds the question and picks the 5 closest chunks **from that user's documents only**.
 3. The chunks go to Gemini as numbered passages with instructions to answer only from them.
 4. The answer streams back as server-sent events, followed by the passages it cited.
+5. The browser marks each cited sentence in its source's colour, opens the document next to it
+   and marks the matching line there.
 
 For voice, the browser records up to 30 seconds, Python transcribes it with Whisper, and the
 text is put in the input box to edit before sending.
@@ -66,6 +69,7 @@ text is put in the input box to edit before sending.
 | LLM | `gemini-3.8-flash` on the free tier, falling back to `gemini-3.5-flash-lite` when it is busy or out of quota. |
 | "Not found" | The prompt requires one exact sentence when the passages lack the answer; that reply shows no sources. |
 | LangChain | Used for splitting, embeddings and the model call. Storage and search are plain SQL so the per-user filter is visible in one query. |
+| Interface | Tailwind CSS. Each source has its own highlighter colour (and number), used for the claim, the source and the line in the document, so an answer can be checked at a glance. |
 | Auth | JWT in an httpOnly, SameSite=Lax cookie; bcrypt password hashes. Next.js forwards `/api`, so there is no CORS. |
 
 **Privacy note:** Google may use free-tier prompts and replies to improve its products, so your
@@ -81,6 +85,8 @@ questions and the retrieved passages are not private from Google.
   If the API stops mid-upload, that document stays listed but is never used in answers.
 - "Not found" relies on the prompt alone. A similarity threshold and a set of test questions
   would measure how well it holds.
+- The highlighted line is chosen by shared words inside the cited passage, which has a light tint.
+  It can pick the wrong sentence; asking the model for exact quotes would be more reliable.
 - A vector index and re-ranking, once there is enough text to need them.
 - Free-tier speed and quota vary; an answer can take several seconds to start.
 

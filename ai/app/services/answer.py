@@ -35,7 +35,7 @@ def events(user_id: int, question: str) -> Iterator[str]:
             yield event("done")
             return
 
-        numbered = "\n\n".join(f"[{i}] ({name})\n{text}" for i, (name, text) in enumerate(passages, 1))
+        numbered = "\n\n".join(f"[{i}] ({name})\n{text}" for i, (_, name, text) in enumerate(passages, 1))
         answer = ""
         for piece in llm.generate(SYSTEM, f"Passages:\n{numbered}\n\nQuestion: {question}"):
             answer += piece
@@ -44,8 +44,8 @@ def events(user_id: int, question: str) -> Iterator[str]:
             raise RuntimeError("the model returned an empty reply")
 
         for number in cited(answer, len(passages)):
-            name, text = passages[number - 1]
-            yield event("source", number=number, name=name, passage=text)
+            document_id, name, text = passages[number - 1]
+            yield event("source", number=number, document_id=document_id, name=name, passage=text)
         yield event("done")
     except Exception:
         logging.exception("ask failed")

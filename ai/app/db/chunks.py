@@ -11,11 +11,11 @@ def insert_chunks(document_id: int, chunks: list[str], vectors: list[list[float]
         )
 
 
-def nearest_chunks(user_id: int, vector: list[float], limit: int = 5) -> list[tuple[str, str]]:
-    """(document name, passage) of the chunks closest to the vector, from this user's documents only."""
+def nearest_chunks(user_id: int, vector: list[float], limit: int = 5) -> list[tuple[int, str, str]]:
+    """(document id, document name, passage) of the chunks closest to the vector, from this user's documents only."""
     with connect() as db:
         return db.execute(
-            """select d.name, c.content from chunks c join documents d on d.id = c.document_id
+            """select d.id, d.name, c.content from chunks c join documents d on d.id = c.document_id
                where d.user_id = %s order by c.embedding <=> %s limit %s""",
             (user_id, np.array(vector), limit),
         ).fetchall()
