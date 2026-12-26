@@ -1,5 +1,5 @@
 # Publishes the database and AI service on localhost, for running the API and web
-# outside Docker and for ai/test_transcribe.sh:
+# outside Docker:
 #   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db ai
 services:
   db:

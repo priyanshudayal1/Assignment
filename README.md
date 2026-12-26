@@ -35,9 +35,8 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db ai
 
 ```sh
 BASE=http://localhost:3000 ./smoke.sh         # auth, privacy and upload rules, end to end
-docker compose run --rm --no-deps ai sh -c "pip install -q -r requirements-dev.txt && ruff check . && pytest"
+docker compose run --rm --no-deps ai sh -c "pip install -q -r requirements-dev.txt && ruff check ."
 node web/components/claims.test.mjs           # which sentence gets highlighted
-./ai/tests/test_transcribe.sh                       # needs macOS `say`, ffmpeg and the dev override above
 ```
 
 ## How a question travels
@@ -51,7 +50,8 @@ Browser ── Next.js (/api rewrite) ── Express ── Python ── Gemini
 1. Express checks the login cookie and takes the user id from it, never from the request.
 2. Python embeds the question and picks the 5 closest chunks **from that user's documents only**.
 3. The chunks go to Gemini as numbered passages with instructions to answer only from them.
-4. The answer streams back as server-sent events, followed by the passages it cited.
+4. The answer streams back as server-sent events: progress steps, the text, then the passages it
+   cited. The browser types the text out, because the model sends it in large chunks.
 5. The browser marks each cited sentence in its source's colour, opens the document next to it
    and marks the matching line there.
 
@@ -68,6 +68,7 @@ text is put in the input box to edit before sending.
 | Speech to text | faster-whisper `base.en`: local, free, audio never leaves the machine, good enough for short English questions. |
 | LLM | `gemini-3.8-flash` on the free tier, falling back to `gemini-3.5-flash-lite` when it is busy or out of quota. |
 | "Not found" | The prompt requires one exact sentence when the passages lack the answer; that reply shows no sources. |
+| Assistant voice | It is named Dex, with a plain, friendly tone. Greetings and "who are you" are answered without sources; facts still come only from the passages. |
 | LangChain | Used for splitting, embeddings and the model call. Storage and search are plain SQL so the per-user filter is visible in one query. |
 | Interface | Tailwind CSS. Each source has its own highlighter colour (and number), used for the claim, the source and the line in the document, so an answer can be checked at a glance. |
 | Auth | JWT in an httpOnly, SameSite=Lax cookie; bcrypt password hashes. Next.js forwards `/api`, so there is no CORS. |

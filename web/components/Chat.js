@@ -58,6 +58,7 @@ export default function Chat({ library, onOpen, openSource, className }) {
     try {
       const response = await request("/ask", json({ question: text }));
       await readEvents(response, (e) => {
+        if (e.type === "status" && e.step === "read") updateLast((m) => ({ ...m, found: e }));
         if (e.type === "text") {
           answer += e.text;
           updateLast((m) => ({ ...m, answer: m.answer + e.text }));

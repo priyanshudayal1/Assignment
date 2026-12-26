@@ -36,7 +36,7 @@ export default function EmptyChat({ library, onAsk }) {
     <div className="animate-rise pt-[10dvh]">
       <h1 className="font-read text-3xl font-semibold tracking-tight text-balance sm:text-4xl">What do you want to know?</h1>
       <p className="mt-3 max-w-prose text-lg text-soft">
-        Each answer is marked in the same colour as the line it came from. If your documents don’t say, you’ll be told.
+        I’m Dex. Each answer is marked in the same colour as the line it came from. If your documents don’t say, you’ll be told.
       </p>
       {hasSample && (
         <ul className="mt-6 divide-y divide-rule border-y border-rule">
