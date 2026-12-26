@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { json, request } from "./api";
-import MicButton from "./MicButton";
+import { json, request } from "../app/api";
+import Composer from "./Composer";
+import Message from "./Message";
 
 /** Reads the server-sent events of an answer and calls onEvent for each one. */
 async function readEvents(response, onEvent) {
@@ -60,40 +61,32 @@ export default function Chat() {
   }
 
   return (
-    <section className="chat">
-      <h2>Chat</h2>
+    <section className="chat" aria-label="Chat">
       <div className="messages" aria-live="polite">
-        {messages.length === 0 && <p className="muted">Ask a question about your documents.</p>}
-        {messages.map((message, i) => (
-          <article key={i}>
-            <p className="question">{message.question}</p>
-            <p className="answer">{message.answer || (!message.error && "Thinking…")}</p>
-            {message.error && <p className="error" role="alert">{message.error}</p>}
-            {message.sources.map((source) => (
-              <details key={source.number}>
-                <summary>[{source.number}] {source.name}</summary>
-                <blockquote>{source.passage}</blockquote>
-              </details>
-            ))}
-          </article>
-        ))}
-        <div ref={end} className="end" />
+        <div className="thread">
+          {messages.length === 0 && (
+            <div className="empty">
+              <h1>Ask your documents</h1>
+              <p>Every answer shows the passage it came from. If your files don’t say, you’ll be told.</p>
+            </div>
+          )}
+          {messages.map((message, i) => (
+            <Message key={i} message={message} />
+          ))}
+          <div ref={end} />
+        </div>
       </div>
-      {micError && <p className="error" role="alert">{micError}</p>}
-      <form onSubmit={ask}>
-        <input
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Type or record a question"
-          aria-label="Question"
-          maxLength={1000}
+      <div className="dock">
+        {micError && <p className="error" role="alert">{micError}</p>}
+        <Composer
+          question={question}
+          busy={busy}
+          onChange={setQuestion}
+          onSubmit={ask}
+          onMicText={(text) => { setMicError(""); setQuestion(text); }}
+          onMicError={setMicError}
         />
-        <MicButton
-          onText={(text) => { setMicError(""); setQuestion(text); }}
-          onError={setMicError}
-        />
-        <button disabled={busy || !question.trim()}>{busy ? "…" : "Send"}</button>
-      </form>
+      </div>
     </section>
   );
 }

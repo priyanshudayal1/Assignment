@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LuFiles, LuLoaderCircle, LuMessageSquare } from "react-icons/lu";
+import Chat from "../components/Chat";
+import Documents from "../components/Documents";
+import Header from "../components/Header";
 import { api } from "./api";
-import Chat from "./Chat";
-import Documents from "./Documents";
 
 export default function Home() {
   const [email, setEmail] = useState(null);
   const [error, setError] = useState("");
+  const [view, setView] = useState("chat"); // which panel a phone shows
 
   // request() redirects to /login if there is no session.
   useEffect(() => {
@@ -23,20 +26,30 @@ export default function Home() {
     }
   }
 
-  if (!email) return <main className="login">{error ? <p className="error">{error}</p> : <p>Loading…</p>}</main>;
+  if (!email)
+    return (
+      <main className="centered">
+        {error ? <p className="error" role="alert">{error}</p> : <LuLoaderCircle className="spin" aria-label="Loading" />}
+      </main>
+    );
 
   return (
-    <>
-      <header>
-        <strong>DocChat</strong>
-        <span className="email">{email}</span>
-        <button className="link" onClick={logout}>Log out</button>
-      </header>
+    <div className="app">
+      <Header email={email} onLogout={logout} />
       {error && <p className="error" role="alert">{error}</p>}
-      <main className="columns">
+      <nav className="tabs">
+        <button aria-pressed={view === "chat"} onClick={() => setView("chat")}>
+          <LuMessageSquare aria-hidden /> Chat
+        </button>
+        <button aria-pressed={view === "documents"} onClick={() => setView("documents")}>
+          <LuFiles aria-hidden /> Documents
+        </button>
+      </nav>
+      {/* Both stay mounted, so switching tabs keeps the conversation. */}
+      <main className={`workspace show-${view}`}>
         <Documents />
         <Chat />
       </main>
-    </>
+    </div>
   );
 }

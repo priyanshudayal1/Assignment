@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api } from "./api";
+import { LuFileText, LuLoaderCircle, LuTrash2, LuUpload } from "react-icons/lu";
+import { api } from "../app/api";
 
 export default function Documents() {
   const [documents, setDocuments] = useState(null); // null while loading
@@ -52,25 +53,34 @@ export default function Documents() {
   }
 
   return (
-    <section className="documents">
-      <h2>Documents</h2>
+    <aside className="documents">
+      <h2>Your documents</h2>
       <label className="upload">
-        {uploading ? "Uploading…" : "Upload a .txt or .md file (max 1 MB)"}
-        <input type="file" accept=".txt,.md" onChange={upload} disabled={uploading} />
+        {uploading ? <LuLoaderCircle aria-hidden className="spin" /> : <LuUpload aria-hidden />}
+        <span>{uploading ? "Uploading…" : "Upload a file"}</span>
+        <small>.txt or .md, up to 1 MB</small>
+        <input type="file" className="visually-hidden" accept=".txt,.md" onChange={upload} disabled={uploading} />
       </label>
       {error && <p className="error" role="alert">{error}</p>}
-      {documents === null && <p>Loading…</p>}
-      {documents?.length === 0 && !error && <p className="muted">No documents yet.</p>}
+      {documents === null && <p className="muted">Loading…</p>}
+      {documents?.length === 0 && !error && <p className="muted">No documents yet. Upload one to start asking.</p>}
       <ul>
         {documents?.map((document) => (
           <li key={document.id}>
+            <LuFileText aria-hidden />
             <span>{document.name}</span>
-            <button className="link" onClick={() => remove(document.id)} disabled={deleting === document.id}>
-              {deleting === document.id ? "Deleting…" : "Delete"}
+            <button
+              className="icon ghost danger"
+              onClick={() => remove(document.id)}
+              disabled={deleting === document.id}
+              aria-label={`Delete ${document.name}`}
+              title="Delete"
+            >
+              {deleting === document.id ? <LuLoaderCircle aria-hidden className="spin" /> : <LuTrash2 aria-hidden />}
             </button>
           </li>
         ))}
       </ul>
-    </section>
+    </aside>
   );
 }

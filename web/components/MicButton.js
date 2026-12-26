@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { api } from "./api";
+import { LuLoaderCircle, LuMic, LuSquare } from "react-icons/lu";
+import { api } from "../app/api";
 
 const MAX_MS = 30_000;
 
@@ -55,12 +56,12 @@ export default function MicButton({ onText, onError }) {
   return (
     <button
       type="button"
-      className={state === "recording" ? "recording" : "secondary"}
+      className={state === "recording" ? "icon recording" : "icon"}
       onClick={state === "recording" ? () => recorder.current.stop() : start}
       disabled={state === "starting" || state === "transcribing"}
       aria-label={state === "recording" ? "Stop recording" : "Record a question"}
     >
-      {state === "idle" ? "🎤" : state === "recording" ? "Stop" : "…"}
+      {state === "idle" ? <LuMic aria-hidden /> : state === "recording" ? <LuSquare aria-hidden /> : <LuLoaderCircle aria-hidden className="spin" />}
     </button>
   );
 }
