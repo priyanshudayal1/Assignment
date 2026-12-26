@@ -4,10 +4,12 @@ import { z } from "zod";
 const text = (schema) => z.preprocess((value) => String(value ?? ""), schema);
 const body = (shape) => z.preprocess((value) => value ?? {}, z.object(shape));
 
+// The length limit comes first and aborts, so the regex never sees a huge string (it backtracks).
+const address = z.string().max(254, { error: "Enter a valid email.", abort: true });
 const email = (schema) => text(z.string().trim().toLowerCase().pipe(schema));
 
 export const signupSchema = body({
-  email: email(z.string().regex(/^\S+@\S+\.\S+$/, "Enter a valid email.")),
+  email: email(address.regex(/^\S+@\S+\.\S+$/, "Enter a valid email.")),
   password: text(
     z
       .string()
@@ -16,4 +18,4 @@ export const signupSchema = body({
   ),
 });
 
-export const loginSchema = body({ email: email(z.string()), password: text(z.string()) });
+export const loginSchema = body({ email: email(address), password: text(z.string()) });

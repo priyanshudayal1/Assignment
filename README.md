@@ -75,7 +75,9 @@ questions and the retrieved passages are not private from Google.
 ## Left out, or to improve
 
 - Chat history: each question is answered on its own, and the chat is lost on reload.
-- Login rate limiting, password reset, and a `Secure` cookie (needs HTTPS).
+- Password reset and a `Secure` cookie (needs HTTPS).
+- Login and signup limits are per email, so someone can lock an account for 15 minutes, and trying
+  one password on many emails is not slowed. A per-IP limit needs the client IP from the proxy.
 - Uploads are embedded while the request waits; a background job would suit larger files.
   If the API stops mid-upload, that document stays listed but is never used in answers.
 - "Not found" relies on the prompt alone. A similarity threshold and a set of test questions
