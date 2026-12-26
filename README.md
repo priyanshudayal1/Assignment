@@ -92,5 +92,5 @@ questions and the retrieved passages are not private from Google.
 
 ## AI tools used
 
-Claude Code wrote the design notes and implementation plan, the code, the
+Claude Code drafted the design and plan, then wrote the code, the
 tests and this README. I chose the database, models, chunking, authentication and libraries.
