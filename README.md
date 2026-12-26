@@ -35,9 +35,8 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db ai
 
 ```sh
 BASE=http://localhost:3000 ./smoke.sh         # auth, privacy and upload rules, end to end
-docker compose run --rm --no-deps ai python test_chunk.py
-docker compose run --rm --no-deps ai python test_rag.py
-./ai/test_transcribe.sh                       # needs macOS `say`, ffmpeg and the dev override above
+docker compose run --rm --no-deps ai sh -c "pip install -q -r requirements-dev.txt && ruff check . && pytest"
+./ai/tests/test_transcribe.sh                       # needs macOS `say`, ffmpeg and the dev override above
 ```
 
 ## How a question travels
