@@ -34,7 +34,6 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db ai
 ### Checks
 
 ```sh
-BASE=http://localhost:3000 ./smoke.sh         # auth, privacy and upload rules, end to end
 docker compose run --rm --no-deps ai sh -c "pip install -q -r requirements-dev.txt && ruff check ."
 node web/components/claims.test.mjs           # which sentence gets highlighted
 ```
@@ -93,5 +92,5 @@ questions and the retrieved passages are not private from Google.
 
 ## AI tools used
 
-Claude Code wrote the design notes and implementation plan (both in `docs/`), the code, the
+Claude Code wrote the design notes and implementation plan, the code, the
 tests and this README. I chose the database, models, chunking, authentication and libraries.
